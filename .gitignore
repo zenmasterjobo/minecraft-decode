@@ -1,0 +1,15 @@
+# Gradle
+.gradle/
+build/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Generated output
+my-character.html
+
+# Local machine / scratch
+local.properties
+jobo.html
