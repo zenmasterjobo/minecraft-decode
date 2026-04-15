@@ -1,10 +1,23 @@
 package adventure;
 
 /**
- * Entry point — the first thing that runs when you hit Run.
+ * This is the entry point — the first thing that runs when you hit "Play."
  *
- * <p><strong>Lesson 2:</strong> Edit {@code new Character(...)} using {@link ArmorType}
- * and {@link BasicColor}. Output is printed in the console only (no HTML yet).
+ * Right now it creates Steve. YOUR JOB is to change this code so it creates
+ * a character that represents YOU instead.
+ *
+ * Things to try:
+ *   1. Change the name from "Steve" to your name
+ *   2. Set skin tone from 1 (lightest) to 6 (darkest)
+ *   3. Pick eye color from {@link BasicColor} (e.g. BasicColor.BLUE)
+ *   4. Change armor with {@link ArmorType} — torso and leg colors follow the armor!
+ *   5. Set hasSword to false and see what happens
+ *
+ * After you make changes, run this file again. The console prints the full path
+ * and a file:// link you can copy into your browser to view the sheet.
+ *
+ * <p><strong>Lesson 3:</strong> {@link CharacterViewer} reads {@code character-template.html},
+ * fills placeholders like {@code {{NAME}}}, and writes {@code my-character.html}.
  */
 public class Main {
 
@@ -19,5 +32,8 @@ public class Main {
         );
 
         System.out.println(steve);
+        System.out.println();
+
+        CharacterViewer.generateHTML(steve, "my-character.html");
     }
 }

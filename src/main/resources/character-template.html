@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{NAME}} — Minecraft Character Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --skin:  {{SKIN_COLOR}};
+    --eyes:  {{EYE_COLOR}};
+    --shirt: {{SHIRT_COLOR}};
+    --pants: {{PANTS_COLOR}};
+    --armor: {{ARMOR_COLOR}};
+    --hair:  #3C2415;
+    --shoe:  #3C3C3C;
+    --bg:    #1a1a2e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Full-page Minecraft landscape behind the character sheet */
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(12, 14, 22, 0.88), rgba(12, 14, 22, 0.82)),
+      url("{{SCENE_BG_URL}}");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    font-family: 'Press Start 2P', monospace;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 32px;
+  }
+
+  .sheet {
+    background: linear-gradient(180deg, rgba(26, 26, 46, 0.96) 0%, rgba(22, 33, 62, 0.96) 100%);
+    border: 4px solid #555;
+    box-shadow:
+      8px 8px 0 #000,
+      inset 0 0 0 2px #444,
+      inset 0 0 60px rgba(0,0,0,0.5);
+    padding: 48px 40px;
+    max-width: 640px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  .sheet::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent, transparent 3px,
+        rgba(0,0,0,0.05) 3px, rgba(0,0,0,0.05) 4px
+      );
+    pointer-events: none;
+  }
+
+  .title {
+    font-size: 24px;
+    color: #55FF55;
+    text-shadow: 3px 3px 0 #0a4a0a;
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    font-size: 9px;
+    color: #888;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .character-area {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 40px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  /* ---- Pixel-art character (8 wide x 16 tall) ---- */
+  .pixel-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 20px);
+    grid-template-rows: repeat(16, 20px);
+    gap: 1px;
+    background: rgba(0,0,0,0.45);
+    padding: 1px;
+    border: 2px solid #333;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+    flex-shrink: 0;
+  }
+
+  .pixel-grid div {
+    width: 20px;
+    height: 20px;
+  }
+
+  .c-hair  { background-color: var(--hair); }
+  .c-skin  { background-color: var(--skin); }
+  .c-eyes  { background-color: var(--eyes); }
+  .c-shirt { background-color: var(--shirt); }
+  .c-armor { background-color: var(--armor); }
+  .c-pants { background-color: var(--pants); }
+  .c-shoe  { background-color: var(--shoe); }
+  .c-empty { background-color: transparent; }
+  .c-mouth { background-color: #8B6952; }
+  .c-white { background-color: #FFFFFF; }
+
+  /* ---- Stats panel (Minecraft tooltip style) ---- */
+  .stats-panel {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .tooltip {
+    background: #100010;
+    border: 2px solid #5000AA;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+  }
+
+  .tooltip-title {
+    font-size: 11px;
+    color: #FFFF55;
+    margin-bottom: 12px;
+    text-shadow: 1px 1px 0 #555500;
+  }
+
+  .stat-row {
+    font-size: 9px;
+    line-height: 2.4;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .stat-note {
+    font-size: 6px;
+    line-height: 1.6;
+    color: #888888;
+    text-align: right;
+    margin: -4px 0 8px 0;
+    max-width: 220px;
+    margin-left: auto;
+  }
+
+  .stat-label { color: #AAAAAA; }
+
+  .stat-value { color: #55FFFF; }
+  .stat-value.rare    { color: #55FFFF; }
+  .stat-value.epic    { color: #FF55FF; }
+  .stat-value.common  { color: #FFFFFF; }
+  .stat-value.uncommon { color: #55FF55; }
+
+  /* Armor-type-specific colors matching Minecraft rarity */
+  .armor-netherite { color: #FF55FF; }
+  .armor-diamond   { color: #55FFFF; }
+  .armor-iron      { color: #FFFFFF; }
+  .armor-gold      { color: #FFFF55; }
+  .armor-chainmail { color: #AAAAAA; }
+  .armor-leather   { color: #C6813E; }
+  .armor-none      { color: #555555; }
+
+  /* ---- Health bar ---- */
+  .health-section {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .health-label {
+    font-size: 9px;
+    color: #AAAAAA;
+    margin-bottom: 8px;
+  }
+
+  .hearts {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .heart {
+    width: 18px;
+    height: 16px;
+    position: relative;
+    display: inline-block;
+  }
+
+  .heart svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .heart-full svg { fill: #CC0000; filter: drop-shadow(0 0 2px #FF4444); }
+  .heart-half svg .heart-bg { fill: #333; }
+  .heart-half svg .heart-fg { fill: #CC0000; filter: drop-shadow(0 0 2px #FF4444); }
+  .heart-empty svg { fill: #333; }
+
+  /* ---- Armor bar ---- */
+  .armor-section {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .armor-label {
+    font-size: 9px;
+    color: #AAAAAA;
+    margin-bottom: 8px;
+  }
+
+  .armor-pips {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+
+  .armor-pip {
+    width: 16px;
+    height: 16px;
+    position: relative;
+  }
+
+  .armor-pip svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pip-full svg { fill: #CCCCCC; filter: drop-shadow(0 0 1px #FFF); }
+  .pip-half svg .pip-bg { fill: #333; }
+  .pip-half svg .pip-fg { fill: #CCCCCC; }
+  .pip-empty svg { fill: #333; }
+
+  /* ---- Sword section ---- */
+  .sword-section {
+    text-align: center;
+    padding: 12px;
+    border-top: 2px solid #333;
+  }
+
+  .sword-yes {
+    color: #55FF55;
+    font-size: 10px;
+    text-shadow: 1px 1px 0 #004400;
+  }
+
+  .sword-no {
+    color: #555555;
+    font-size: 10px;
+  }
+
+  .sword-icon {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* ---- Footer ---- */
+  .footer {
+    font-size: 7px;
+    color: #444;
+    text-align: center;
+    margin-top: 24px;
+    line-height: 2;
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 520px) {
+    .character-area { flex-direction: column; align-items: center; }
+    .stats-panel { min-width: unset; width: 100%; }
+    .sheet { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="title">{{NAME}}</div>
+  <div class="subtitle">Minecraft Character Sheet</div>
+
+  <!-- Health hearts -->
+  <div class="health-section">
+    <div class="health-label">HEALTH</div>
+    <div class="hearts">
+      {{HEARTS}}
+    </div>
+  </div>
+
+  <!-- Armor pips -->
+  <div class="armor-section">
+    <div class="armor-label">ARMOR</div>
+    <div class="armor-pips">
+      {{ARMOR_PIPS}}
+    </div>
+  </div>
+
+  <div class="character-area">
+    <div class="pixel-grid" aria-hidden="true">
+      {{PIXEL_GRID}}
+    </div>
+
+    <!-- Stats tooltip -->
+    <div class="stats-panel">
+      <div class="tooltip">
+        <div class="tooltip-title">Character Stats</div>
+        <div class="stat-row">
+          <span class="stat-label">Name</span>
+          <span class="stat-value">{{NAME}}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Health</span>
+          <span class="stat-value">{{HEALTH}} / 20</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Armor</span>
+          <span class="stat-value armor-{{ARMOR_TYPE}}">{{ARMOR_TYPE}}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Protection</span>
+          <span class="stat-value">{{ARMOR_PROTECTION}}</span>
+        </div>
+      </div>
+
+      <div class="tooltip">
+        <div class="tooltip-title">Appearance</div>
+        <div class="stat-row">
+          <span class="stat-label">Skin tone</span>
+          <span class="stat-value">{{SKIN_TONE}} / 6 <span style="color: {{SKIN_COLOR}}">&#9608;&#9608;</span></span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Eyes</span>
+          <span class="stat-value" style="color: {{EYE_COLOR}}">{{EYE_NAME}}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Torso</span>
+          <span class="stat-value" style="color: {{SHIRT_COLOR}}">&#9608;&#9608;</span>
+        </div>
+        <div class="stat-note">{{TORSO_DESC}}</div>
+        <div class="stat-row">
+          <span class="stat-label">Legs</span>
+          <span class="stat-value" style="color: {{PANTS_COLOR}}">&#9608;&#9608;</span>
+        </div>
+        <div class="stat-note">{{LEGS_DESC}}</div>
+      </div>
+
+      <div class="sword-section">
+        {{SWORD_DISPLAY}}
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Generated by decode-minecraft &bull; Change Main.java and run again to update
+  </div>
+</div>
+
+</body>
+</html>

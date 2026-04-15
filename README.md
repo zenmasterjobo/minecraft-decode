@@ -1,80 +1,109 @@
 # Decode Minecraft — Learn Java by Building a Minecraft Character
 
-This repo is taught in **three branches** so you add ideas a little at a time:
+Welcome! In this project you learn Java by programming your own Minecraft character.
+The same project is split into **three branches** so you add concepts gradually:
 
 | Branch | What you focus on |
 |--------|-------------------|
 | **`lesson1`** | Classes, fields, `String` / `int` / `boolean`, constructor, `toString` — **console only** |
-| **`lesson2`** (you are here) | Enums (`ArmorType`, `BasicColor`), more fields and methods on `Character` — **still console only** |
-| **`lesson3`** / **`main`** | HTML template, `CharacterViewer`, writing `my-character.html` |
+| **`lesson2`** | Enums (`ArmorType`, `BasicColor`), full `Character` — **still console only** |
+| **`lesson3`** / **`main`** (this branch) | HTML template, `CharacterViewer`, `my-character.html` |
 
 ```bash
-git checkout lesson1   # simplest code
+git checkout lesson1   # smallest codebase
 git checkout lesson2
-git checkout main      # full project (same as lesson3)
+git checkout main      # full project — same commit as lesson3
 ```
 
 ---
 
 ## Getting Started
 
-### 1. Clone and use this branch
+### 1. Clone This Repo
 
 ```bash
 git clone <your-repo-url-here>
 cd decode-minecraft
-git checkout lesson2
 ```
+
+Use **`main`** (or `lesson3`) for the full experience.
 
 ### 2. Open in Android Studio
 
-1. **File → Open** → select this folder  
-2. Wait for Gradle sync  
-3. Open `src/main/java/adventure/Main.java` → **Run 'Main.main()'**  
-4. Read the character summary in the **Run** console
+1. Open **Android Studio**
+2. Click **File → Open**
+3. Navigate to the `decode-minecraft` folder and click **Open**
+4. Wait for Gradle to finish syncing
+
+### 3. Run the Program
+
+1. In the left sidebar: `src → main → java → adventure → Main`
+2. Right-click **Main.java** → **Run 'Main.main()'**
+3. Read the console output — then open the generated HTML (see below)
+
+### 4. View Your Character Sheet
+
+After running, **`my-character.html`** is written to the project folder (git-ignored).
+The **Run** console prints the **full path** and a **`file://...` URL** — copy either into
+your browser. You can also open the file from the project tree.
 
 ---
 
-## Lesson 2 — customize your character
+## Customize (Lesson 3)
 
 Open `Main.java` and edit the `new Character(...)` call:
 
 ```java
 Character steve = new Character(
-    "Steve",              // name
-    20,                   // health (max is 20)
-    ArmorType.LEATHER,    // armor tier
-    3,                    // skin tone: 1 = lightest ... 6 = darkest
-    BasicColor.BLUE,      // eye color — pick from BasicColor
-    true                  // hasSword
+    "Steve",
+    20,
+    ArmorType.LEATHER,
+    3,
+    BasicColor.BLUE,
+    true
 );
 ```
 
-You do **not** type hex codes in `Main.java`. Names like `BasicColor.RED` and `ArmorType.DIAMOND` map to colors inside `BasicColor.java` and `ArmorType.java`.
+You do **not** type hex color codes in `Main.java`. Use names like `BasicColor.RED` and
+`ArmorType.DIAMOND`; colors are defined in `BasicColor.java` and `ArmorType.java`.
 
-**Torso and leg colors** in the console follow the armor you pick (Steve's shirt and jeans only when you use `ArmorType.NONE`).
+**Torso and leg colors** follow the armor (`ArmorType.NONE` uses Steve's shirt and jeans).
+The **pixel sprite** and the **page background** come from `CharacterViewer` and
+`character-template.html` — see `DEFAULT_SCENE_IMAGE_URL` in `CharacterViewer.java`
+to change the landscape image.
 
 ---
 
-## What You're Learning (Lesson 2)
+## What You're Learning
 
 | Concept | What it means | Where |
 |--------|----------------|--------|
-| **enum** | A fixed list of named choices | `ArmorType`, `BasicColor` |
-| **Method** | Behavior or a computed value | `getArmorProtection()`, `getHex()` |
-| **Type** | What kind of data something is | `ArmorType`, `BasicColor` |
-| **switch** on enum | Pick the right branch for each choice | `ArmorType` color methods |
+| **Class** | Blueprint for creating things | `Character.java` |
+| **Object** | A specific instance from a class | `new Character(...)` |
+| **Field** | Data that belongs to an object | `name`, `health`, `armorType`, … |
+| **Constructor** | Code that runs when you use `new` | `public Character(...)` |
+| **Method** | Behavior or computed values | `getArmorProtection()`, … |
+| **enum** | Fixed list of named choices | `ArmorType`, `BasicColor` |
+| **Template** | HTML with `{{PLACEHOLDERS}}` filled by Java | `character-template.html`, `CharacterViewer` |
 
 ---
 
-## Project structure (Lesson 2)
+## Project Structure
 
 ```
-src/main/java/adventure/
-├── Main.java
-├── Character.java
-├── ArmorType.java
-└── BasicColor.java
+decode-minecraft/
+├── build.gradle
+├── settings.gradle
+├── gradlew / gradlew.bat
+├── README.md
+├── src/main/java/adventure/
+│   ├── Main.java
+│   ├── Character.java
+│   ├── CharacterViewer.java
+│   ├── ArmorType.java
+│   └── BasicColor.java
+└── src/main/resources/
+    └── character-template.html
 ```
 
 ---
@@ -85,8 +114,12 @@ src/main/java/adventure/
 ./gradlew run
 ```
 
+On Windows: `gradlew.bat run`
+
 ---
 
-## Next
+## Bonus Ideas
 
-Check out **`main`** or **`lesson3`** to generate the HTML character sheet and open it in a browser.
+- Rename `steve` to your own variable; update every use.
+- Create a second `Character` and call `CharacterViewer.generateHTML` with a different filename.
+- Skim `CharacterViewer.buildPixelGrid` — how does armor flip shirt cells to armor cells?
